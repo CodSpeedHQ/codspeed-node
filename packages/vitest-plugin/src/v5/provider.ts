@@ -1,6 +1,6 @@
 import {
+  getCodspeedRunnerMode,
   getGitDir,
-  getInstrumentMode,
   InstrumentHooks,
   optimizeFunction,
   setupCore,
@@ -14,6 +14,7 @@ import {
 } from "@codspeed/core";
 import { createRequire } from "module";
 import path from "path";
+import { getHeapCodeStatistics } from "v8";
 import type {
   BenchFnOptions,
   BenchmarkGroup,
@@ -67,7 +68,7 @@ interface HostTinybench {
   Bench: new (options?: BenchRunOptions) => TinybenchWithTasks;
 }
 
-const isWalltime = getInstrumentMode() === "walltime";
+const runnerMode = getCodspeedRunnerMode();
 
 // Vitest imports the provider once per worker. `setupCore()` truncates the perf
 // map, so it must not run again per benchmark.
@@ -148,7 +149,7 @@ const provider: BenchmarkProvider = {
     const groupUri = buildGroupUri(test);
     const getUri = (name: string) => `${groupUri}::${name}`;
 
-    if (isWalltime) {
+    if (runnerMode === "walltime") {
       return runWalltime(registrations, options, getUri, test);
     }
     return runAnalysis(registrations, getUri);
@@ -168,6 +169,17 @@ async function runAnalysis(
     results.push(analysisResult(name));
   }
   return results;
+}
+
+function collectBeforeMeasurement(): void {
+  if (!global.gc) return;
+  global.gc();
+  if (runnerMode === "simulation") {
+    // V8 can leave pages for the next allocation to sweep, even with
+    // --no-concurrent-sweeping. Collecting code stats finishes that work
+    // before walking the heap, so the benchmark doesn't pay for setup GC.
+    getHeapCodeStatistics();
+  }
 }
 
 /**
@@ -191,7 +203,7 @@ async function runAnalysisTask(
     });
 
     await fnOpts?.beforeEach?.("run");
-    global.gc?.();
+    collectBeforeMeasurement();
     await wrapWithRootFrame(async () => {
       InstrumentHooks.startBenchmark();
       await fn();
@@ -212,7 +224,7 @@ async function runAnalysisTask(
   });
 
   await fnOpts?.beforeEach?.("run");
-  global.gc?.();
+  collectBeforeMeasurement();
   wrapWithRootFrameSync(() => {
     InstrumentHooks.startBenchmark();
     fn();
