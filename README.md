@@ -12,7 +12,15 @@ Node.js libraries to create CodSpeed benchmarks
 
 ## Documentation
 
-Check out the [documentation](https://docs.codspeed.io/benchmarks/nodejs) for complete integration instructions.
+Check out the [documentation](https://codspeed.io/docs/benchmarks/nodejs/overview) for complete integration instructions.
+
+## Instruments
+
+`codspeed-node` supports three CodSpeed instruments:
+
+- **[CPU Simulation](https://codspeed.io/docs/instruments/cpu)**: deterministic, low-variance measurements for CPU-bound code on standard CI runners.
+- **[Walltime](https://codspeed.io/docs/instruments/walltime)**: real elapsed wall-clock time on bare-metal [Macro Runners](https://codspeed.io/docs/features/macro-runners), covering I/O, database queries, network calls, and async workloads (supported by `@codspeed/vitest-plugin`, `@codspeed/tinybench-plugin`, and `@codspeed/playwright-plugin`).
+- **[Memory](https://codspeed.io/docs/instruments/memory)**: native heap allocation counts and peak RSS tracking.
 
 ## Packages
 
