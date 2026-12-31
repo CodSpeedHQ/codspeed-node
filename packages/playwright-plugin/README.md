@@ -12,8 +12,10 @@
 
 > [!NOTE]
 > The `@codspeed/playwright-plugin` integration currently supports only the
-> [walltime instrument](https://docs.codspeed.io/instruments/walltime). CPU
-> Simulation is not available.
+> [walltime instrument](https://codspeed.io/docs/instruments/walltime), which
+> measures real elapsed wall-clock time (including I/O, database queries, and
+> network calls) on bare-metal [Macro Runners](https://codspeed.io/docs/features/macro-runners).
+> CPU Simulation is not available.
 
 `@codspeed/playwright-plugin` is the CodSpeed integration for
 [Playwright](https://playwright.dev). It runs a user-defined flow against a
